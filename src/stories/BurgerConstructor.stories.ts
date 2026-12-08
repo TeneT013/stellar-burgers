@@ -25,5 +25,6 @@ export const DefaultConstructor: Story = {
     orderModalData: null,
     onOrderClick: fn(),
     closeOrderModal: fn(),
+    isOrderButtonDisabled: true,
   },
 };

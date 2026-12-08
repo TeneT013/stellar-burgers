@@ -1,21 +1,32 @@
+import { getOrderByNumberThunk } from '@/services/orderSlice';
+import {
+  ingredientsSelector,
+  orderInfoSelector,
+  orderInfoLoadingSelector,
+  orderInfoErrorSelector,
+} from '@/services/selectors';
 import { Preloader, OrderInfoUI } from '@ui';
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
+import { useParams } from 'react-router-dom';
+
+import { useSelector, useDispatch } from '../../services/store';
 
 import type { TIngredient } from '@utils-types';
 
 export const OrderInfo = (): React.JSX.Element => {
-  /** TODO: взять переменные orderData и ingredients из стора */
-  const orderData = {
-    createdAt: '',
-    ingredients: [],
-    _id: '',
-    status: '',
-    name: '',
-    updatedAt: 'string',
-    number: 0,
-  };
+  const { number } = useParams<{ number: string }>();
+  const dispatch = useDispatch();
 
-  const ingredients: TIngredient[] = [];
+  const orderData = useSelector(orderInfoSelector);
+  const ingredients = useSelector(ingredientsSelector);
+  const isLoading = useSelector(orderInfoLoadingSelector);
+  const error = useSelector(orderInfoErrorSelector);
+
+  useEffect(() => {
+    if (number) {
+      void dispatch(getOrderByNumberThunk(Number(number)));
+    }
+  }, [dispatch, number]);
 
   /* Готовим данные для отображения */
   const orderInfo = useMemo(() => {
@@ -57,8 +68,16 @@ export const OrderInfo = (): React.JSX.Element => {
     };
   }, [orderData, ingredients]);
 
-  if (!orderInfo) {
+  if (isLoading) {
     return <Preloader />;
+  }
+
+  if (error) {
+    return <p>{error}</p>;
+  }
+
+  if (!orderInfo) {
+    return <p>Заказ не найден</p>;
   }
 
   return <OrderInfoUI orderInfo={orderInfo} />;
