@@ -100,6 +100,8 @@ const RouteComponent = (): React.JSX.Element => {
     void navigate(-1);
   };
 
+  const orderNumber = location.pathname.split('/').pop()?.padStart(6, '0');
+
   return (
     <>
       <Routes location={background ?? location}>
@@ -180,7 +182,7 @@ const RouteComponent = (): React.JSX.Element => {
           <Route
             path="/feed/:number"
             element={
-              <Modal title="" onClose={handleCloseModal}>
+              <Modal title={`#${orderNumber}`} onClose={handleCloseModal}>
                 <OrderInfo />
               </Modal>
             }
@@ -189,7 +191,7 @@ const RouteComponent = (): React.JSX.Element => {
           <Route
             path="/ingredients/:id"
             element={
-              <Modal title="Состав ингредиента" onClose={handleCloseModal}>
+              <Modal title="Детали ингредиента" onClose={handleCloseModal}>
                 <IngredientDetails />
               </Modal>
             }
@@ -199,7 +201,7 @@ const RouteComponent = (): React.JSX.Element => {
             path="/profile/orders/:number"
             element={
               <ProtectedRoute>
-                <Modal title="" onClose={handleCloseModal}>
+                <Modal title={`#${orderNumber}`} onClose={handleCloseModal}>
                   <OrderInfo />
                 </Modal>
               </ProtectedRoute>

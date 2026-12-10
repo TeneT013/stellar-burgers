@@ -34,18 +34,22 @@ export const BurgerConstructor = (): React.JSX.Element | null => {
     }
 
     if (!constructorItems.bun || orderRequest) return;
+
     const ingredientIds = [
       constructorItems.bun._id,
       ...constructorItems.ingredients.map((item) => item._id),
       constructorItems.bun._id,
     ];
 
-    void dispatch(createOrderThunk(ingredientIds));
+    void dispatch(createOrderThunk(ingredientIds)).then((result) => {
+      if (createOrderThunk.fulfilled.match(result)) {
+        dispatch(clearConstructor());
+      }
+    });
   };
 
   const closeOrderModal = (): void => {
     dispatch(clearOrderModal());
-    dispatch(clearConstructor());
   };
 
   const price = useMemo(

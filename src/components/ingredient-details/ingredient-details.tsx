@@ -1,10 +1,17 @@
 import { ingredientsSelector } from '@/services/selectors';
 import { Preloader, IngredientDetailsUI } from '@ui';
-import { useParams } from 'react-router-dom';
+import { useParams, useLocation } from 'react-router-dom';
 
 import { useSelector } from '../../services/store';
 
+import type { TLocationState } from '@/utils/types';
+
+import styles from '../app/app.module.css';
+
 export const IngredientDetails = (): React.JSX.Element => {
+  const location = useLocation();
+  const locationState = location.state as TLocationState | null;
+  const isModal = Boolean(locationState?.background);
   const { id } = useParams<{ id: string }>();
   const ingredients = useSelector(ingredientsSelector);
 
@@ -14,5 +21,14 @@ export const IngredientDetails = (): React.JSX.Element => {
     return <Preloader />;
   }
 
-  return <IngredientDetailsUI ingredientData={ingredientData} />;
+  return (
+    <div className={styles.detailPageWrap}>
+      {!isModal && (
+        <h1 className={`text text_type_main-large ${styles.detailHeader}`}>
+          Детали ингредиента
+        </h1>
+      )}
+      <IngredientDetailsUI ingredientData={ingredientData} />
+    </div>
+  );
 };

@@ -4,7 +4,7 @@ import {
   ProfileIcon,
   Logo,
 } from '@krgaa/react-developer-burger-ui-components';
-import { NavLink } from 'react-router-dom';
+import { NavLink, Link } from 'react-router-dom';
 
 import type { TAppHeaderUIProps } from './type';
 
@@ -21,8 +21,12 @@ export const AppHeaderUI = ({ userName }: TAppHeaderUIProps): React.JSX.Element 
             isActive ? `${styles.link} ${styles.link_active}` : styles.link
           }
         >
-          <BurgerIcon type="primary" />
-          <p className="text text_type_main-default ml-2 mr-10">Конструктор</p>
+          {({ isActive }) => (
+            <>
+              <BurgerIcon type={isActive ? 'primary' : 'secondary'} />
+              <p className="text text_type_main-default ml-2 mr-10">Конструктор</p>
+            </>
+          )}
         </NavLink>
 
         <NavLink
@@ -31,13 +35,17 @@ export const AppHeaderUI = ({ userName }: TAppHeaderUIProps): React.JSX.Element 
             isActive ? `${styles.link} ${styles.link_active}` : styles.link
           }
         >
-          <ListIcon type="primary" />
-          <p className="text text_type_main-default ml-2">Лента заказов</p>
+          {({ isActive }) => (
+            <>
+              <ListIcon type={isActive ? 'primary' : 'secondary'} />
+              <p className="text text_type_main-default ml-2">Лента заказов</p>
+            </>
+          )}
         </NavLink>
       </div>
-      <NavLink to="/" className={styles.logo}>
+      <Link to="/" className={styles.logo}>
         <Logo className="" />
-      </NavLink>
+      </Link>
       <NavLink
         to="/profile"
         className={({ isActive }) =>
@@ -46,10 +54,14 @@ export const AppHeaderUI = ({ userName }: TAppHeaderUIProps): React.JSX.Element 
             : `${styles.link} ${styles.link_position_last}`
         }
       >
-        <ProfileIcon type="primary" />
-        <p className="text text_type_main-default ml-2">
-          {userName ?? 'Личный кабинет'}
-        </p>
+        {({ isActive }) => (
+          <>
+            <ProfileIcon type={isActive ? 'primary' : 'secondary'} />
+            <p className="text text_type_main-default ml-2">
+              {userName ?? 'Личный кабинет'}
+            </p>
+          </>
+        )}
       </NavLink>
     </nav>
   </header>
