@@ -18,6 +18,7 @@ export const BurgerConstructorUI = ({
   orderModalData,
   onOrderClick,
   closeOrderModal,
+  isOrderButtonDisabled,
 }: BurgerConstructorUIProps): React.JSX.Element => (
   <section className={styles.burger_constructor}>
     {constructorItems.bun ? (
@@ -77,7 +78,13 @@ export const BurgerConstructorUI = ({
         <p className={`text ${styles.text} mr-2`}>{price}</p>
         <CurrencyIcon type="primary" />
       </div>
-      <Button htmlType="button" type="primary" size="large" onClick={onOrderClick}>
+      <Button
+        htmlType="button"
+        type="primary"
+        size="large"
+        disabled={isOrderButtonDisabled}
+        onClick={onOrderClick}
+      >
         Оформить заказ
       </Button>
     </div>

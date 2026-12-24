@@ -1,24 +1,55 @@
+import { clearConstructor } from '@/services/constructorSlice';
+import { createOrderThunk, clearOrderModal } from '@/services/orderSlice';
+import {
+  constructorItemsSelector,
+  orderRequestSelector,
+  orderModalDataSelector,
+  userDataSelector,
+} from '@/services/selectors';
 import { BurgerConstructorUI } from '@ui';
 import { useMemo } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 
-import type { TConstructorIngredient, TConstructorState, TOrder } from '@utils-types';
+import { useDispatch, useSelector } from '../../services/store';
+
+import type { TConstructorIngredient } from '@utils-types';
 
 export const BurgerConstructor = (): React.JSX.Element | null => {
-  /** TODO: Взять переменные constructorItems, orderRequest и orderModalData из стора */
-  const constructorItems: TConstructorState = {
-    bun: null,
-    ingredients: [],
-  };
-  const orderRequest = false;
-  const orderModalData: TOrder | null = null;
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const constructorItems = useSelector(constructorItemsSelector);
+  const orderRequest = useSelector(orderRequestSelector);
+  const orderModalData = useSelector(orderModalDataSelector);
+  const user = useSelector(userDataSelector);
+  const isOrderButtonDisabled = !constructorItems.bun || orderRequest;
 
   const onOrderClick = (): void => {
+    if (!user) {
+      void navigate('/login', {
+        state: { from: location },
+      });
+      return;
+    }
+
     if (!constructorItems.bun || orderRequest) return;
-    // TODO: Оформить заказ
+
+    const ingredientIds = [
+      constructorItems.bun._id,
+      ...constructorItems.ingredients.map((item) => item._id),
+      constructorItems.bun._id,
+    ];
+
+    void dispatch(createOrderThunk(ingredientIds)).then((result) => {
+      if (createOrderThunk.fulfilled.match(result)) {
+        dispatch(clearConstructor());
+      }
+    });
   };
 
   const closeOrderModal = (): void => {
-    // TODO: Закрыть модальное окно и сбросить заказ
+    dispatch(clearOrderModal());
   };
 
   const price = useMemo(
@@ -39,6 +70,7 @@ export const BurgerConstructor = (): React.JSX.Element | null => {
       orderModalData={orderModalData}
       onOrderClick={onOrderClick}
       closeOrderModal={closeOrderModal}
+      isOrderButtonDisabled={isOrderButtonDisabled}
     />
   );
 };
